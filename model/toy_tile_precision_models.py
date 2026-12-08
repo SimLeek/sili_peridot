@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import numpy as np
-from sili.energy import EnergyDynamics
 from sili.sparse_rnn import DISLDOLayer
 from sili.tensor import Tensor, exp, gaussian_attention, power, reduce_sum, tensor_abs
+
+from model.legacy_energy import legacy_energy_dynamics
 
 from .toy_precision_models import _apply_energy, _toy_scale_energy
 from .toy_recall_models import rmsnorm_tensor, sigmoid_tensor
@@ -90,7 +91,7 @@ class ToyTileRecurrenceRealFP4:
         if not use_attention or not use_energy:
             self.energy = None
         elif energy_kwargs is not None:
-            self.energy = EnergyDynamics(**energy_kwargs)
+            self.energy = legacy_energy_dynamics(**energy_kwargs)
         else:
             self.energy = _toy_scale_energy()
 

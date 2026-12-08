@@ -36,11 +36,11 @@ import time
 
 import numpy as np
 from scipy import stats as scipy_stats
-from sili.energy import EnergyDynamics
 from sili.sparse_rnn import DISLDOLayer
 from sili.tensor import Tensor
 
 import scripts.prototype_surprise_gated_exact_credit as _sg_module
+from model.legacy_energy import legacy_energy_dynamics
 from model.toy_beyond_context_task import generate_deviation_sequence
 from model.toy_recall_models import cross_entropy_sum
 from scripts.prototype_energy_gated_synapse_credit import train_nomem
@@ -89,7 +89,7 @@ class RSMInspiredCell:
         self.decoder = DISLDOLayer(STATE_WIDTH, VOCAB_SIZE, STATE_WIDTH * VOCAB_SIZE, NUM_CPUS, rng=rng3)
         self.k_active = k_active
         self.refractory_decay = refractory_decay
-        self.energy = EnergyDynamics(**GENTLE_ENERGY_CONFIG) if use_energy else None
+        self.energy = legacy_energy_dynamics(**GENTLE_ENERGY_CONFIG) if use_energy else None
         self.phi = np.zeros(STATE_WIDTH, dtype=np.float32)  # refractory trace, reset per sequence
 
     def reset_sequence(self):
