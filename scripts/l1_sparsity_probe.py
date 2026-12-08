@@ -1,3 +1,5 @@
+from model.legacy_energy import legacy_energy_dynamics
+
 """LANDMARK RESULT (2026-08-13): L1 output-sparsity on all 4 layers reaches
 mean=1.0000 across 5 seeds at coef=0.05/0.07, beating spectral norm's
 0.8858, with no hard rescale.
@@ -127,14 +129,13 @@ class OriginalArchModel:
 
         self.energies = {}
         if use_energy:
-            from sili.energy import EnergyDynamics
 
             def _make_energy():
                 if energy_kwargs is not None:
                     # See docs/research/l1_sparsity_probe.rst:uniform_energy_tap_design.
                     ek = dict(energy_kwargs)
                     ek.setdefault("rng", np.random.default_rng(rng.integers(2**31)))
-                    return EnergyDynamics(**ek)
+                    return legacy_energy_dynamics(**ek)
                 from model.toy_precision_models import _toy_scale_energy
 
                 return _toy_scale_energy()

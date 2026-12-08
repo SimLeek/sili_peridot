@@ -42,10 +42,10 @@ import time
 
 import numpy as np
 from scipy import stats as scipy_stats
-from sili.energy import EnergyDynamics
 from sili.sparse_rnn import DISLDOLayer
 from sili.tensor import Tensor
 
+from model.legacy_energy import legacy_energy_dynamics
 from model.toy_beyond_context_task import DEVIATION_BASE_PATTERN, VOCAB_SIZE, generate_deviation_sequence
 from model.toy_recall_models import cross_entropy_sum
 from scripts.prototype_energy_gated_synapse_credit import EnergyGatedCreditCell, train_nomem
@@ -90,7 +90,7 @@ class SurpriseGatedExactCell:
         rng2 = np.random.default_rng(None if seed is None else seed + 1)
         self.cell = DISLDOLayer(IN_FEATURES, STATE_WIDTH, MAX_WEIGHTS, NUM_CPUS, rng=rng1)
         self.head = DISLDOLayer(STATE_WIDTH, VOCAB_SIZE, MAX_WEIGHTS, NUM_CPUS, rng=rng2)
-        self.energy = EnergyDynamics(**GENTLE_ENERGY_CONFIG) if use_energy else None
+        self.energy = legacy_energy_dynamics(**GENTLE_ENERGY_CONFIG) if use_energy else None
         self.correction_lr_mult = correction_lr_mult
         self.held_x_row = None  # the one active tick's full input row, if any yet this sequence
 

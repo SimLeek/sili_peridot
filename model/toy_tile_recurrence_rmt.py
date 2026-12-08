@@ -5,9 +5,11 @@ import time
 from typing import ClassVar
 
 import numpy as np
-from sili.energy import EnergyDynamics, GradSelectionEnergy
+from sili.energy import GradSelectionEnergy
 from sili.sparse_rnn import CSR, DISLDOLayer, _nucleus_top_k_csr
 from sili.tensor import Tensor, concat, exp, gather, gaussian_attention, power, reduce_sum, relu, tensor_abs
+
+from model.legacy_energy import legacy_energy_dynamics
 
 from .toy_recall_models import cross_entropy_sum, rmsnorm_tensor
 
@@ -1682,7 +1684,7 @@ class ToyTileRecurrenceRMT:
             return x
         ed = self._energy.get(region)
         if ed is None:
-            ed = EnergyDynamics(**self.energy_kwargs[region])
+            ed = legacy_energy_dynamics(**self.energy_kwargs[region])
             self._energy[region] = ed
         h_out, aux, _actual_p = ed(x)
         self._energy_aux_loss = aux if self._energy_aux_loss is None else self._energy_aux_loss + aux
@@ -1699,7 +1701,7 @@ class ToyTileRecurrenceRMT:
         key = layer_name if call_site is None else f"{layer_name}:{call_site}"
         ed = self._sleep_energy.get(key)
         if ed is None:
-            ed = EnergyDynamics(**self.sleep_energy_kwargs[layer_name])
+            ed = legacy_energy_dynamics(**self.sleep_energy_kwargs[layer_name])
             self._sleep_energy[key] = ed
         _h_out, aux, _actual_p = ed(x)
         self._sleep_aux_loss = aux if self._sleep_aux_loss is None else self._sleep_aux_loss + aux

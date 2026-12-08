@@ -15,12 +15,14 @@ from sili.energy import EnergyDynamics
 from sili.sparse_rnn import DISLDOLayer, DISLDOLayer8, DISLDOLayer8AdaMax, DISLDOLayer8Resync, DISLDOLayer32
 from sili.tensor import Tensor, _acc, banded_attention, silu
 
+from model.legacy_energy import legacy_energy_dynamics
+
 from .toy_recall_models import AdamOptimizer, DenseTensorLinear, rmsnorm_tensor
 
 
 def _toy_scale_energy() -> EnergyDynamics:
     """See docs/research/toy_precision_models.rst:toy_scale_energy.calibration."""
-    return EnergyDynamics(drive=0.1, activation_cost=0.05, precision=0.01, density=0.05, p=0.3)
+    return legacy_energy_dynamics(drive=0.1, activation_cost=0.05, precision=0.01, density=0.05, p=0.3)
 
 
 def _apply_energy(energy: EnergyDynamics | None, attn: Tensor, T: int, hidden: int) -> tuple[Tensor, Tensor | None]:

@@ -19,10 +19,10 @@ import time
 import numpy as np
 from scipy import stats as scipy_stats
 from sili import _cpu
-from sili.energy import EnergyDynamics
 from sili.sparse_rnn import DISLDOLayer
 from sili.tensor import Tensor
 
+from model.legacy_energy import legacy_energy_dynamics
 from model.toy_beyond_context_task import VOCAB_SIZE, generate_deviation_sequence
 from model.toy_recall_models import cross_entropy_sum, lr_schedule, predicted_token
 
@@ -94,7 +94,7 @@ class PlainCell:
         rng2 = np.random.default_rng(None if seed is None else seed + 1)
         self.cell = DISLDOLayer(IN_FEATURES, STATE_WIDTH, MAX_WEIGHTS, NUM_CPUS, rng=rng1)
         self.head = DISLDOLayer(STATE_WIDTH, VOCAB_SIZE, MAX_WEIGHTS, NUM_CPUS, rng=rng2)
-        self.energy = EnergyDynamics(**GENTLE_ENERGY_CONFIG) if use_energy else None
+        self.energy = legacy_energy_dynamics(**GENTLE_ENERGY_CONFIG) if use_energy else None
 
     def step(self, tok, M_prev, lr):
         x = np.concatenate([onehot(tok), M_prev])[None, :]
@@ -136,7 +136,7 @@ class PeakSynapseCell:
         rng2 = np.random.default_rng(None if seed is None else seed + 1)
         self.cell = DISLDOLayer(IN_FEATURES, STATE_WIDTH, MAX_WEIGHTS, NUM_CPUS, rng=rng1)
         self.head = DISLDOLayer(STATE_WIDTH, VOCAB_SIZE, MAX_WEIGHTS, NUM_CPUS, rng=rng2)
-        self.energy = EnergyDynamics(**GENTLE_ENERGY_CONFIG) if use_energy else None
+        self.energy = legacy_energy_dynamics(**GENTLE_ENERGY_CONFIG) if use_energy else None
         self.peak_decay = peak_decay
         self.correction_lr_mult = correction_lr_mult
         self.peak = np.zeros(IN_FEATURES, dtype=np.float32)  # signed x_r at the winning tick

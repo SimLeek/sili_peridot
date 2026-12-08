@@ -14,6 +14,8 @@ from sili.energy import EnergyDynamics
 from sili.sparse_rnn import fit_rank1_scale_envelope
 from sili.tensor import Tensor, banded_attention, exp, gaussian_attention
 
+from model.legacy_energy import legacy_energy_dynamics
+
 from .config import MiniCPM5Config
 from .fold import SUFFIXES, fold_suffix
 
@@ -537,7 +539,7 @@ def default_window_energy(percent_active: float = 0.25) -> EnergyDynamics:
     density = min(0.9, percent_active)
     p = min(1.0, percent_active * 5.0)
     activation_cost = min(0.5, max(0.01, 0.08 * r))
-    return EnergyDynamics(
+    return legacy_energy_dynamics(
         drive=0.08 * percent_active * r,
         activation_cost=activation_cost,
         density=density,

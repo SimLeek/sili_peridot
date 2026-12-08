@@ -37,10 +37,10 @@ import time
 import numpy as np
 from scipy import stats as scipy_stats
 from sili import _cpu
-from sili.energy import EnergyDynamics
 from sili.sparse_rnn import DISLDOLayer
 from sili.tensor import Tensor
 
+from model.legacy_energy import legacy_energy_dynamics
 from model.toy_recall_models import cross_entropy_sum
 from scripts.prototype_peak_synapse_learning_comparison import (
     EVAL_N_VALUES,
@@ -102,8 +102,8 @@ class EnergyGatedCreditCell:
         rng2 = np.random.default_rng(None if seed is None else seed + 1)
         self.cell = DISLDOLayer(IN_FEATURES, STATE_WIDTH, MAX_WEIGHTS, NUM_CPUS, rng=rng1)
         self.head = DISLDOLayer(STATE_WIDTH, VOCAB_SIZE, MAX_WEIGHTS, NUM_CPUS, rng=rng2)
-        self.energy = EnergyDynamics(**GENTLE_ENERGY_CONFIG) if use_energy else None
-        self.credit_energy = EnergyDynamics(**(credit_energy_kwargs or CREDIT_ENERGY_CONFIG))
+        self.energy = legacy_energy_dynamics(**GENTLE_ENERGY_CONFIG) if use_energy else None
+        self.credit_energy = legacy_energy_dynamics(**(credit_energy_kwargs or CREDIT_ENERGY_CONFIG))
         self.x_ema = np.zeros(IN_FEATURES, dtype=np.float32)
         self.x_ema_decay = x_ema_decay
         self.correction_lr_mult = correction_lr_mult
